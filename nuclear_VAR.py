@@ -261,7 +261,6 @@ def get_initial_space_NN(K, Ys, N, ps, weight):
         proj_AU_share += weight[k] * proj_Us
         proj_AV_share += weight[k] * proj_Vs
 
-    # Calculate leading eigenvectors for the shared space ###
     Ubar,Ueigsh,_= svd(proj_U_share)
     Vbar,Veigsh,_= svd(proj_V_share)
    
@@ -292,14 +291,6 @@ def get_initial_space_NN(K, Ys, N, ps, weight):
     D_tensors = {}
 
     for k in range(1,K+1):
-        # Calculate private space projection matrices and their eigenvectors
-        # _, U_privacys[k] = eigsh(proj_U_share_perp @ proj_Us[k] @ proj_U_share_perp, k=multi_ranks[k][0] - s1, which='LA')
-        # _, V_privacys[k] = eigsh(proj_V_share_perp @ proj_Vs[k] @ proj_V_share_perp, k=multi_ranks[k][1] - s2, which='LA')
-
-        # U_new = np.hstack((Ubar, U_privacys[k]))
-        # V_new = np.hstack((Vbar, V_privacys[k]))
-        
-        # Calculate the new projection matrix D[k]
         
         D_tensor = np.einsum('mi,ijk->mjk', Ubar.T, Phi_tensors[k])
         D_tensors[k] = np.einsum('nj,mjk->mnk', Vbar.T, D_tensor)
@@ -311,8 +302,6 @@ def get_initial_space_NN(K, Ys, N, ps, weight):
     resultTuple = namedtuple('resultTuple', ["Ubar", "Vbar",  "D_tensors", "Phi_tensors","Uk","Vk"])
     
     result1 = resultTuple(Ubar = Ubar, Vbar = Vbar,
-                        #  U_privacys = U_privacys, 
-                        #  V_privacys = V_privacys, Js = Js, 
                         Uk = Uk,
                         Vk = Vk,
                          D_tensors = D_tensors, 
@@ -321,15 +310,6 @@ def get_initial_space_NN(K, Ys, N, ps, weight):
     AD_tensors = {}
 
     for k in range(1,K+1):
-        # Calculate private space projection matrices and their eigenvectors
-        # _, U_privacys[k] = eigsh(proj_U_share_perp @ proj_Us[k] @ proj_U_share_perp, k=multi_ranks[k][0] - s1, which='LA')
-        # _, V_privacys[k] = eigsh(proj_V_share_perp @ proj_Vs[k] @ proj_V_share_perp, k=multi_ranks[k][1] - s2, which='LA')
-
-        # U_new = np.hstack((Ubar, U_privacys[k]))
-        # V_new = np.hstack((Vbar, V_privacys[k]))
-        
-        # Calculate the new projection matrix D[k]
-        
         AD_tensor = np.einsum('mi,ijk->mjk', AUbar.T, APhi_tensors[k])
         AD_tensors[k] = np.einsum('nj,mjk->mnk', AVbar.T, AD_tensor)
       
@@ -344,44 +324,3 @@ def get_initial_space_NN(K, Ys, N, ps, weight):
                          D_tensors = AD_tensors, 
                          Phi_tensors = APhi_tensors)
     return result1, result2
-
-# import matplotlib.pyplot as plt
-# import numpy as np
-
-# fig, axes = plt.subplots(2, 2, figsize=(12, 10))
-
-# # Define colorbar limits
-# vmin, vmax = -1, 1
-
-# # Ubar projection
-# im1 = axes[0, 0].imshow(PUbar, cmap='coolwarm', interpolation='nearest', vmin=vmin, vmax=vmax)
-# axes[0, 0].set_title("Projection of Ubar")
-# axes[0, 0].set_xlabel("Columns")
-# axes[0, 0].set_ylabel("Rows")
-# plt.colorbar(im1, ax=axes[0, 0])
-
-# # Vbar projection
-# im2 = axes[0, 1].imshow(PVbar, cmap='coolwarm', interpolation='nearest', vmin=vmin, vmax=vmax)
-# axes[0, 1].set_title("Projection of Vbar")
-# axes[0, 1].set_xlabel("Columns")
-# axes[0, 1].set_ylabel("Rows")
-# plt.colorbar(im2, ax=axes[0, 1])
-
-# # AUbar projection
-# im3 = axes[1, 0].imshow(PAUbar, cmap='coolwarm', interpolation='nearest', vmin=vmin, vmax=vmax)
-# axes[1, 0].set_title("Projection of AUbar")
-# axes[1, 0].set_xlabel("Columns")
-# axes[1, 0].set_ylabel("Rows")
-# plt.colorbar(im3, ax=axes[1, 0])
-
-# # AVbar projection
-# im4 = axes[1, 1].imshow(PAVbar, cmap='coolwarm', interpolation='nearest', vmin=vmin, vmax=vmax)
-# axes[1, 1].set_title("Projection of AVbar")
-# axes[1, 1].set_xlabel("Columns")
-# axes[1, 1].set_ylabel("Rows")
-# plt.colorbar(im4, ax=axes[1, 1])
-
-# # Adjust layout and show the plot
-# plt.tight_layout()
-# plt.savefig('Projection_Matrix_Heatmaps_Symmetric_Colorbar.png')
-# plt.show()
